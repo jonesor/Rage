@@ -97,7 +97,9 @@ Two drawing engines are available:
   \item{\code{"graphviz"}}{The original engine, which passes the matrix
   to \code{grViz} in \pkg{DiagrammeR} (see
   \url{https://rich-iannone.github.io/DiagrammeR/}) and returns an
-  htmlwidget. Sub-matrices are summed into a single \code{matA}.}
+  htmlwidget. Sub-matrices are summed into a single \code{matA}. Requires
+  the \pkg{DiagrammeR} package, which is suggested rather than imported
+  and so must be installed separately.}
 }
 }
 \examples{

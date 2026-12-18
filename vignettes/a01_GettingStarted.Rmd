@@ -32,9 +32,8 @@ The functions in `Rage` assume that the reader is familiar with the basic struct
 ## R.1. Basic anatomy of life cycles and MPMs
 Matrix population models are a mathematical tool that integrate population dynamics and population structure to model the dynamics of populations with different 'types' of individuals, whether due to age, life stage, sex, genotype or any other attribute that causes differences in demographic rates. Consider a plant species with three different types of individuals: **seedlings** that have newly recruited into the population from seeds, non-reproductive **rosettes**, and **flowering** adults that make seeds and also reproduce asexually by vegetative budding. We can represent the biology of this life cycle graphically (Fig. 1) where each life stage is a node and the life stages are connected with arrows showing the paths (and probabilities) that individuals move between stages.
 
-```{r,echo=FALSE,fig.align='center',fig.height=2,fig.width=6}
+```{r,echo=FALSE,fig.align='center',fig.height=2,fig.width=6,eval=requireNamespace("DiagrammeR",quietly=TRUE)}
 # hidden code to produce figures
-library(DiagrammeR)
 matA <- rbind(
   c(0.0, 0.0, 3.2),
   c(0.5, 0.3, 0.8),
@@ -59,7 +58,7 @@ edges <- paste0("'", graph$from, "'", " -> ", "'", graph$to, "'",
   "\"]\n",
   collapse = ""
 )
-grViz(
+DiagrammeR::grViz(
   paste(
     "
 digraph {

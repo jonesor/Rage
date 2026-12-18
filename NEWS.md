@@ -1,5 +1,6 @@
 # Rage (development version)
 
+-   DiagrammeR has moved from Imports to Suggests, so it is no longer installed with Rage. It is only needed for `plot_life_cycle(engine = "graphviz")`, which now gives an informative error if DiagrammeR is not installed. The default ggplot engine is unaffected.
 -   `plot_life_cycle` gains a new default drawing engine, `engine = "ggplot"`, which returns a ggplot object with a fixed, publication-ready layout: stages in a row, straight arrows for transitions to the next stage, forward jumps arcing above, backward transitions (reproduction, retrogression) arcing below, stasis loops above each stage, and arrow labels that do not overlap. Supplying `matU` with `matF` and/or `matC` colours survival/growth, sexual reproduction and clonal reproduction separately (colour-blind safe palette). Further options include `scale_width`, `digits`, `base_size` and `base_family`. The previous DiagrammeR/graphviz output is still available with `engine = "graphviz"`. Note that the default return value is now a `ggplot` rather than a `grViz` object; add `engine = "graphviz"` to existing code that relies on the old output.
 -   Added `save_life_cycle` to save a diagram from `plot_life_cycle` at its natural size (PDF/SVG for vector output, or PNG).
 
