@@ -54,7 +54,10 @@ type. \code{matF} and \code{matC} are optional.}
 
 \item{...}{Further options for the ggplot engine:
 \describe{
-  \item{\code{digits}}{Decimal places for arrow labels (default 2).}
+  \item{\code{digits}}{Decimal places for arrow labels (default 2).
+    Non-zero values that would round to zero are labelled
+    \code{"<0.01"} (or the equivalent for other values of
+    \code{digits}).}
   \item{\code{show_values}}{Label arrows with their values (default
     \code{TRUE}).}
   \item{\code{scale_width}}{Scale arrow width by transition value,
@@ -97,7 +100,9 @@ Two drawing engines are available:
   \item{\code{"graphviz"}}{The original engine, which passes the matrix
   to \code{grViz} in \pkg{DiagrammeR} (see
   \url{https://rich-iannone.github.io/DiagrammeR/}) and returns an
-  htmlwidget. Sub-matrices are summed into a single \code{matA}.}
+  htmlwidget. Sub-matrices are summed into a single \code{matA}. Requires
+  the \pkg{DiagrammeR} package, which is suggested rather than imported
+  and so must be installed separately.}
 }
 }
 \examples{

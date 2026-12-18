@@ -19,7 +19,9 @@
 #'   \item{\code{"graphviz"}}{The original engine, which passes the matrix
 #'   to \code{grViz} in \pkg{DiagrammeR} (see
 #'   \url{https://rich-iannone.github.io/DiagrammeR/}) and returns an
-#'   htmlwidget. Sub-matrices are summed into a single \code{matA}.}
+#'   htmlwidget. Sub-matrices are summed into a single \code{matA}. Requires
+#'   the \pkg{DiagrammeR} package, which is suggested rather than imported
+#'   and so must be installed separately.}
 #' }
 #'
 #' @param matA A matrix population model (i.e., a square projection matrix).
@@ -45,7 +47,10 @@
 #' @param engine Either \code{"ggplot"} (default) or \code{"graphviz"}.
 #' @param ... Further options for the ggplot engine:
 #'   \describe{
-#'     \item{\code{digits}}{Decimal places for arrow labels (default 2).}
+#'     \item{\code{digits}}{Decimal places for arrow labels (default 2).
+#'       Non-zero values that would round to zero are labelled
+#'       \code{"<0.01"} (or the equivalent for other values of
+#'       \code{digits}).}
 #'     \item{\code{show_values}}{Label arrows with their values (default
 #'       \code{TRUE}).}
 #'     \item{\code{scale_width}}{Scale arrow width by transition value,
@@ -113,7 +118,6 @@
 #'   rsvg::rsvg_png("my life cycle.png")
 #' }
 #'
-#' @importFrom DiagrammeR grViz
 #' @export plot_life_cycle
 plot_life_cycle <- function(matA, stages, title = NULL, shape = "egg",
                             fontsize = 10, nodefontsize = 12,
@@ -147,6 +151,11 @@ plot_life_cycle <- function(matA, stages, title = NULL, shape = "egg",
   }
 
   if (engine == "graphviz") {
+    if (!requireNamespace("DiagrammeR", quietly = TRUE)) {
+      stop(strwrap(prefix = " ", initial = "", "engine = 'graphviz' requires
+      the DiagrammeR package. Install it with install.packages('DiagrammeR'),
+      or use the default engine = 'ggplot'."), call. = FALSE)
+    }
     mat_sum <- Reduce(`+`, mats)
     if (missing(stages)) {
       return(.plot_life_cycle_graphviz(mat_sum, title = title, shape = shape,
@@ -262,7 +271,7 @@ plot_life_cycle <- function(matA, stages, title = NULL, shape = "egg",
   }
 
   # The graphviz argument, pasted together
-  grViz(
+  DiagrammeR::grViz(
     paste(
       "
 digraph {

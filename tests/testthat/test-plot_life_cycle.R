@@ -99,6 +99,16 @@ test_that("plot_life_cycle ggplot engine labels values and NAs", {
   paths <- p$layers[[1]]$data
   expect_true(any(paths$na))
 
+  # small non-zero values are not labelled as 0
+  mat_small <- mat_u + mat_f
+  mat_small[1, 2] <- 0.0043
+  labs_small <- plot_life_cycle(mat_small)$layers[[length(p$layers)]]$data$label
+  expect_true("<0.01" %in% labs_small)
+  expect_false("0" %in% labs_small)
+  labs_small1 <- plot_life_cycle(mat_small, digits = 1)$layers[[
+    length(p$layers)]]$data$label
+  expect_true("<0.1" %in% labs_small1)
+
   p_novals <- plot_life_cycle(mat_a, show_values = FALSE)
   expect_length(p_novals$layers, length(p$layers) - 1)
 

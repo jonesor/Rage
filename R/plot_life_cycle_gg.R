@@ -74,6 +74,13 @@
     format(round(edges$value[i], digits), drop0trailing = TRUE,
            scientific = FALSE, nsmall = 0)
   }, character(1))
+  # Non-zero values that would round to zero are shown as "<0.01" etc., so
+  # that a drawn arrow is never labelled 0
+  tiny <- !is.na(edges$value) & edges$value > 0 &
+    round(edges$value, digits) == 0
+  edges$label[tiny] <- paste0(
+    "<", format(10^-digits, scientific = FALSE, drop0trailing = TRUE)
+  )
   edges$label[is.na(edges$value)] <- "NA"
 
   # Width: optional scaling within each type
@@ -290,12 +297,19 @@
     ))
 
   if (show_values) {
-    p <- p + ggplot2::geom_label(
-      data = labs, ggplot2::aes(x, y, label = label, colour = type),
+    # Borderless labels: ggplot2 >= 4.0.0 uses `linewidth`, earlier versions
+    # use `label.size`
+    no_border <- if (utils::packageVersion("ggplot2") >= "4.0.0") {
+      list(linewidth = 0)
+    } else {
+      list(label.size = 0)
+    }
+    p <- p + do.call(ggplot2::geom_label, c(list(
+      data = labs, mapping = ggplot2::aes(x, y, label = label, colour = type),
       size = pt * 0.82, family = base_family, fill = "white",
-      linewidth = 0, label.padding = grid::unit(0.12, "lines"),
+      label.padding = grid::unit(0.12, "lines"),
       show.legend = FALSE
-    )
+    ), no_border))
   }
   if (!is.null(title)) p <- p + ggplot2::ggtitle(title)
 
