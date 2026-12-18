@@ -54,7 +54,10 @@ type. \code{matF} and \code{matC} are optional.}
 
 \item{...}{Further options for the ggplot engine:
 \describe{
-  \item{\code{digits}}{Decimal places for arrow labels (default 2).}
+  \item{\code{digits}}{Decimal places for arrow labels (default 2).
+    Non-zero values that would round to zero are labelled
+    \code{"<0.01"} (or the equivalent for other values of
+    \code{digits}).}
   \item{\code{show_values}}{Label arrows with their values (default
     \code{TRUE}).}
   \item{\code{scale_width}}{Scale arrow width by transition value,
