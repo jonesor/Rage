@@ -5,8 +5,9 @@
 #' definitions of the generation time are supported: the time required for a
 #' population to increase by a factor of R0 (the net reproductive rate; Caswell
 #' (2001), section 5.3.5), the average parent-offspring age difference (Bienvenu
-#' & Legendre (2015)), or the expected age at reproduction for a cohort (Coale
-#' (1972), p. 18-19).
+#' & Legendre (2015)), the expected age at reproduction for a cohort (Coale
+#' (1972), p. 18-19), or the mean age of reproduction of a stable cohort
+#' (Steiner et al. (2014)).
 #'
 #' @param matU The survival component of a matrix population model (i.e., a
 #'   square projection matrix reflecting survival-related transitions; e.g.,
@@ -26,10 +27,11 @@
 #'   See Details for explanation of calculations.
 #' @param ... Additional arguments passed to \code{net_repro_rate} when
 #'   \code{method = "R0"} or \code{mpm_to_*} when \code{method = "cohort"}.
-#'   Ignored when \code{method = "age_diff"}.
+#'   Ignored when \code{method = "age_diff"} or \code{method =
+#'   "stable_cohort"}.
 
 #' @details
-#' There are multiple definitions of generation time, three of which are
+#' There are multiple definitions of generation time, four of which are
 #' implemented by this function:
 #'
 #' 1. \code{"R0"} (default): This is the number of time steps required for the
@@ -54,6 +56,21 @@
 #' \code{mpm_to_mx} for details about the conversion of matrix population models
 #' to life tables.
 #'
+#' 4. \code{"stable_cohort"}: This is the mean age of reproduction of a
+#' \emph{stable cohort}, \eqn{T_c} (Steiner et al. 2014), equal to
+#' \code{d \%*\% matR \%*\% N \%*\% N \%*\% c / R0}. Here, \code{N} is the
+#' fundamental matrix, \code{R0} is the dominant eigenvalue of the generation
+#' matrix \code{matR \%*\% N}, and \code{c} and \code{d} are its right and
+#' left eigenvectors (scaled so that \code{sum(c) = 1} and \code{d \%*\% c =
+#' 1}). The stable cohort is the stage structure of newborns whose descendant
+#' generations grow by exactly \code{R0} per generation, so this definition
+#' remains well defined when offspring are born into several stages. Together
+#' with \code{R0} it gives the approximation \code{log(lambda) ~ log(R0) / Tc};
+#' see \code{\link{growth_approx}}. Age is counted from 1 (offspring produced
+#' in the first projection interval are produced at age 1), so for MPMs with a
+#' single newborn stage this value is one time step larger than that from
+#' \code{method = "cohort"}.
+#'
 #' @return Returns generation time. If \code{matU} is singular (often indicating
 #'   infinite life expectancy), returns \code{NA}.
 #'
@@ -76,6 +93,10 @@
 #' Coale, A.J. 1972. The Growth and Structure of Human Populations. Princeton
 #' University Press. ISBN: 978-0691093574
 #'
+#' Steiner, U. K., Tuljapurkar, S. & Coulson, T. 2014. Generation time, net
+#' reproductive rate, and growth in stage-age-structured populations. The
+#' American Naturalist 183 (6): 771-783. <doi:10.1086/675894>
+#'
 #' @examples
 #' data(mpm1)
 #'
@@ -87,10 +108,12 @@
 #'   matU = mpm1$matU, matR = mpm1$matF, method = "cohort", lx_crit =
 #'     0.001
 #' )
+#' gen_time(matU = mpm1$matU, matR = mpm1$matF, method = "stable_cohort")
 #'
 #' @export gen_time
 gen_time <- function(matU, matR = NULL, matF = NULL, matC = NULL,
-                     method = c("R0", "age_diff", "cohort"), ...) {
+                     method = c("R0", "age_diff", "cohort",
+                                "stable_cohort"), ...) {
   # Call the helper function to construct matR if not provided
   matR <- process_fertility_inputs(matR, matF, matC)
 
@@ -125,8 +148,12 @@ gen_time <- function(matU, matR = NULL, matF = NULL, matC = NULL,
       lt <- mpm_to_table(matU = matU, matF = matR, ...) # passes start/xmax/lx_crit via ...
       out <- sum(lt$x * lt$lx * lt$mx) / sum(lt$lx * lt$mx)
     }
+  } else if (method == "stable_cohort") {
+    sc <- stable_cohort(matU, matR)
+    out <- if (is.null(sc)) NA_real_ else sc$Tc
   } else {
-    stop("Unsupported method. Must be either 'R0', 'age_diff', or 'cohort'.")
+    stop("Unsupported method. Must be one of 'R0', 'age_diff', 'cohort' or
+         'stable_cohort'.")
   }
   return(out)
 }
